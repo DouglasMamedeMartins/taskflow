@@ -137,117 +137,115 @@ function App() {
             </div>
             <span className="task-count">{totalTasks} tarefas</span>
           </div>
-        </section>
 
-        <form id="task-form" className="task-form" onSubmit={handleSubmit}>
-          <label htmlFor="task-title" className="sr-only">
-            Nome da tarefa
-          </label>
+          <form id="task-form" className="task-form" onSubmit={handleSubmit}>
+            <label htmlFor="task-title" className="sr-only">
+              Nome da tarefa
+            </label>
 
-          <input
-            id="task-title"
-            type="text"
-            placeholder="Ex.: Estudar typescript..."
-            value={taskTitle}
-            onChange={(event) => setTaskTitle(event.target.value)}
-            maxLength={80}
-          />
+            <input
+              id="task-title"
+              type="text"
+              placeholder="Ex.: Estudar typescript..."
+              value={taskTitle}
+              onChange={(event) => setTaskTitle(event.target.value)}
+              maxLength={80}
+            />
 
-          <button type="submit" disabled={!taskTitle.trim()}>
-            Adicionar tarefa
-          </button>
-        </form>
+            <button type="submit" disabled={!taskTitle.trim()}>
+              Adicionar tarefa
+            </button>
+          </form>
 
-        <div className="task-filters" role="group" aria-label="Filtrar tarefas">
-          <button
-            type="button"
-            className={
-              filter === "all"
-                ? "task-filter task-filter--active"
-                : "task-filter"
-            }
-            onClick={() => setFilter("all")}
+          <div
+            className="task-filters"
+            role="group"
+            aria-label="Filtrar tarefas"
           >
-            Todas ({totalTasks})
-          </button>
+            <button
+              type="button"
+              className={
+                filter === "all"
+                  ? "task-filter task-filter--active"
+                  : "task-filter"
+              }
+              onClick={() => setFilter("all")}
+            >
+              Todas ({totalTasks})
+            </button>
 
-          <button
-            type="button"
-            className={
-              filter === "pending"
-                ? "task-filter task-filter--active"
-                : "task-filter"
-            }
-            onClick={() => setFilter("pending")}
-          >
-            Pendentes ({pendingTasks})
-          </button>
+            <button
+              type="button"
+              className={
+                filter === "pending"
+                  ? "task-filter task-filter--active"
+                  : "task-filter"
+              }
+              onClick={() => setFilter("pending")}
+            >
+              Pendentes ({pendingTasks})
+            </button>
 
-          <button
-            type="button"
-            className={
-              filter === "completed"
-                ? "task-filter task-filter--active"
-                : "task-filter"
-            }
-            onClick={() => setFilter("completed")}
-          >
-            Concluídas ({completedTasks})
-          </button>
-        </div>
+            <button
+              type="button"
+              className={
+                filter === "completed"
+                  ? "task-filter task-filter--active"
+                  : "task-filter"
+              }
+              onClick={() => setFilter("completed")}
+            >
+              Concluídas ({completedTasks})
+            </button>
+          </div>
 
-        <ul className="task-list">
-          {tasks.length === 0 ? (
-            <li className="empty-state">
-              <div className="empty-state__icon">✓</div>
-              <h3>Nenhuma tarefa por enquanto</h3>
-              <p>Comece adicionando sua primeira tarefa!</p>
-            </li>
-          ) : tasks.length === 0 ? (
-            <li className="empty-state">Nenhuma tarefa por enquanto.</li>
-          ) : filteredTasks.length === 0 ? (
-            <li className="empty-state">
-              Nenhuma terefa encontrada neste filtro
-            </li>
-          ) : (
-            filteredTasks.map((task) => (
-              <li
-                key={task.id}
-                className={`task-item ${task.completed ? "task-item--completed" : ""} `}
-              >
-                <div className="task-item__content">
-                  <button
-                    type="button"
-                    className="task-check"
-                    onClick={() => handleToggleTask(task.id)}
-                    aria-label="Alterar conclusão da tarefa"
-                  >
-                    {task.completed ? "✓" : ""}
-                  </button>
-
-                  <span className="task-item__title">{task.title}</span>
-                </div>
-
-                <div className="task-item__actions">
-                  <span
-                    className={`task-status ${task.completed ? "task-status--completed" : ""}`}
-                  >
-                    {task.completed ? "Concluída" : "Pendente"}
-                  </span>
-
-                  <button
-                    type="button"
-                    className="task-delete"
-                    onClick={() => handleDeleteTask(task.id)}
-                  >
-                    {" "}
-                    Excluir
-                  </button>
-                </div>
+          <ul className="task-list">
+            {tasks.length === 0 ? (
+              <li className="empty-state">Nenhuma tarefa por enquanto.</li>
+            ) : filteredTasks.length === 0 ? (
+              <li className="empty-state">
+                Nenhuma terefa encontrada neste filtro
               </li>
-            ))
-          )}
-        </ul>
+            ) : (
+              filteredTasks.map((task) => (
+                <li
+                  key={task.id}
+                  className={`task-item ${task.completed ? "task-item--completed" : ""} `}
+                >
+                  <div className="task-item__content">
+                    <button
+                      type="button"
+                      className="task-check"
+                      onClick={() => handleToggleTask(task.id)}
+                      aria-label="Alterar conclusão da tarefa"
+                    >
+                      {task.completed ? "✓" : ""}
+                    </button>
+
+                    <span className="task-item__title">{task.title}</span>
+                  </div>
+
+                  <div className="task-item__actions">
+                    <span
+                      className={`task-status ${task.completed ? "task-status--completed" : ""}`}
+                    >
+                      {task.completed ? "Concluída" : "Pendente"}
+                    </span>
+
+                    <button
+                      type="button"
+                      className="task-delete"
+                      onClick={() => handleDeleteTask(task.id)}
+                    >
+                      {" "}
+                      Excluir
+                    </button>
+                  </div>
+                </li>
+              ))
+            )}
+          </ul>
+        </section>
       </main>
     </div>
   );
