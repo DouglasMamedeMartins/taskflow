@@ -310,6 +310,41 @@
   background-color: #fff1f1;
 }
 
+.task-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.task-filter {
+  padding: 9px 15px;
+  border: 1px solid #e5e6ee;
+  border-radius: 8px;
+  background: white;
+  color: #77798a;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.task-filter:hover {
+  border-color: #5758d9;
+  color: #5758d9;
+}
+
+.task-filter--active {
+  background: #5758d9;
+  border-color: #5758d9;
+  color: white;
+}
+
+.task-filter--active:hover {
+  background: #4546be;
+  color: white;
+}
+
 @media (max-width: 650px) {
   .dashboard {
     margin: 35px auto;
@@ -326,9 +361,6 @@
 
   .page-heading h1 {
     font-size: 28px;
-  }
-
-  .task-form {
   }
 
   .task-form button {

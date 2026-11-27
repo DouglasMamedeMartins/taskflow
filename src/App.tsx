@@ -7,6 +7,8 @@ interface Task {
   completed: boolean;
 }
 
+type TaskFilter = "all" | "pending" | "completed";
+
 type SummaryCardProps = {
   title: string;
   value: number;
@@ -29,6 +31,8 @@ function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
 
   const [taskTitle, setTaskTitle] = useState("");
+
+  const [filter, setFilter] = useState<TaskFilter>("all");
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,6 +67,18 @@ function App() {
       currentTasks.filter((task) => task.id !== taskId),
     );
   }
+
+  const filteredTasks = tasks.filter((task) => {
+    if (filter === "pending") {
+      return !task.completed;
+    }
+
+    if (filter === "completed") {
+      return task.completed;
+    }
+
+    return true;
+  });
 
   const totalTasks = tasks.length;
 
@@ -142,6 +158,44 @@ function App() {
           </button>
         </form>
 
+        <div className="task-filters" role="group" aria-label="Filtrar tarefas">
+          <button
+            type="button"
+            className={
+              filter === "all"
+                ? "task-filter task-filter--active"
+                : "task-filter"
+            }
+            onClick={() => setFilter("all")}
+          >
+            Todas ({totalTasks})
+          </button>
+
+          <button
+            type="button"
+            className={
+              filter === "pending"
+                ? "task-filter task-filter--active"
+                : "task-filter"
+            }
+            onClick={() => setFilter("pending")}
+          >
+            Pendentes ({pendingTasks})
+          </button>
+
+          <button
+            type="button"
+            className={
+              filter === "completed"
+                ? "task-filter task-filter--active"
+                : "task-filter"
+            }
+            onClick={() => setFilter("completed")}
+          >
+            Concluídas ({completedTasks})
+          </button>
+        </div>
+
         <ul className="task-list">
           {tasks.length === 0 ? (
             <li className="empty-state">
@@ -149,8 +203,14 @@ function App() {
               <h3>Nenhuma tarefa por enquanto</h3>
               <p>Comece adicionando sua primeira tarefa!</p>
             </li>
+          ) : tasks.length === 0 ? (
+            <li className="empty-state">Nenhuma tarefa por enquanto.</li>
+          ) : filteredTasks.length === 0 ? (
+            <li className="empty-state">
+              Nenhuma terefa encontrada neste filtro
+            </li>
           ) : (
-            tasks.map((task) => (
+            filteredTasks.map((task) => (
               <li
                 key={task.id}
                 className={`task-item ${task.completed ? "task-item--completed" : ""} `}
