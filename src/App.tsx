@@ -34,6 +34,10 @@ function App() {
 
   const [filter, setFilter] = useState<TaskFilter>("all");
 
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+
+  const [editingTaskTitle, setEditingTaskTitle] = useState("");
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -79,6 +83,34 @@ function App() {
 
     return true;
   });
+
+  function handleStartEdit(task: Task) {
+    setEditingTaskId(task.id);
+    setEditingTaskTitle(task.title);
+  }
+
+  function handleCancelEdit() {
+    setEditingTaskId(null);
+    setEditingTaskTitle("");
+  }
+
+  function handleSaveEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const title = editingTaskTitle.trim();
+
+    if (!title || !editingTaskId) {
+      return;
+    }
+
+    setTasks((currentTasks) =>
+      currentTasks.map((task) =>
+        task.id === editingTaskId ? { ...task, title } : task,
+      ),
+    );
+
+    handleCancelEdit();
+  }
 
   const totalTasks = tasks.length;
 
@@ -135,6 +167,7 @@ function App() {
               <h2>Minha lista</h2>
               <p>Gerencie suas tarefas.</p>
             </div>
+
             <span className="task-count">{totalTasks} tarefas</span>
           </div>
 
@@ -146,7 +179,7 @@ function App() {
             <input
               id="task-title"
               type="text"
-              placeholder="Ex.: Estudar typescript..."
+              placeholder="Ex.: Estudar TypeScript..."
               value={taskTitle}
               onChange={(event) => setTaskTitle(event.target.value)}
               maxLength={80}
@@ -201,46 +234,90 @@ function App() {
 
           <ul className="task-list">
             {tasks.length === 0 ? (
-              <li className="empty-state">Nenhuma tarefa por enquanto.</li>
+              <li className="empty-state">
+                <div className="empty-state__icon">✓</div>
+                <h3>Nenhuma tarefa por enquanto</h3>
+                <p>Comece adicionando sua primeira tarefa!</p>
+              </li>
             ) : filteredTasks.length === 0 ? (
               <li className="empty-state">
-                Nenhuma terefa encontrada neste filtro
+                Nenhuma tarefa encontrada neste filtro.
               </li>
             ) : (
               filteredTasks.map((task) => (
                 <li
                   key={task.id}
-                  className={`task-item ${task.completed ? "task-item--completed" : ""} `}
+                  className={`task-item ${task.completed ? "task-item--completed" : ""}`}
                 >
-                  <div className="task-item__content">
-                    <button
-                      type="button"
-                      className="task-check"
-                      onClick={() => handleToggleTask(task.id)}
-                      aria-label="Alterar conclusão da tarefa"
-                    >
-                      {task.completed ? "✓" : ""}
-                    </button>
+                  {editingTaskId === task.id ? (
+                    <form className="task-edit-form" onSubmit={handleSaveEdit}>
+                      <input
+                        type="text"
+                        value={editingTaskTitle}
+                        onChange={(event) =>
+                          setEditingTaskTitle(event.target.value)
+                        }
+                        maxLength={80}
+                        aria-label="Novo título da tarefa"
+                        autoFocus
+                      />
 
-                    <span className="task-item__title">{task.title}</span>
-                  </div>
+                      <button
+                        type="submit"
+                        className="task-save"
+                        disabled={!editingTaskTitle.trim()}
+                      >
+                        Salvar
+                      </button>
 
-                  <div className="task-item__actions">
-                    <span
-                      className={`task-status ${task.completed ? "task-status--completed" : ""}`}
-                    >
-                      {task.completed ? "Concluída" : "Pendente"}
-                    </span>
+                      <button
+                        type="button"
+                        className="task-cancel"
+                        onClick={handleCancelEdit}
+                      >
+                        Cancelar
+                      </button>
+                    </form>
+                  ) : (
+                    <>
+                      <div className="task-item__content">
+                        <button
+                          type="button"
+                          className="task-check"
+                          onClick={() => handleToggleTask(task.id)}
+                          aria-label="Alterar conclusão da tarefa"
+                        >
+                          {task.completed ? "✓" : ""}
+                        </button>
 
-                    <button
-                      type="button"
-                      className="task-delete"
-                      onClick={() => handleDeleteTask(task.id)}
-                    >
-                      {" "}
-                      Excluir
-                    </button>
-                  </div>
+                        <span className="task-item__title">{task.title}</span>
+                      </div>
+
+                      <div className="task-item__actions">
+                        <span
+                          className={`task-status ${task.completed ? "task-status--completed" : ""}`}
+                        >
+                          {task.completed ? "Concluída" : "Pendente"}
+                        </span>
+
+                        <button
+                          type="button"
+                          className="task-edit"
+                          onClick={() => handleStartEdit(task)}
+                        >
+                          Editar
+                        </button>
+
+                        <button
+                          type="button"
+                          className="task-delete"
+                          onClick={() => handleDeleteTask(task.id)}
+                        >
+                          Excluir
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </li>
               ))
             )}
