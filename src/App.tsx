@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import "./App.css";
 import SummaryCard from "./components/SummaryCard/SummaryCard";
+import TaskForm from "./components/TaskForm/TaskForm";
 
 interface Task {
   id: string;
@@ -154,24 +155,11 @@ function App() {
             <span className="task-count">{totalTasks} tarefas</span>
           </div>
 
-          <form id="task-form" className="task-form" onSubmit={handleSubmit}>
-            <label htmlFor="task-title" className="sr-only">
-              Nome da tarefa
-            </label>
-
-            <input
-              id="task-title"
-              type="text"
-              placeholder="Ex.: Estudar TypeScript..."
-              value={taskTitle}
-              onChange={(event) => setTaskTitle(event.target.value)}
-              maxLength={80}
-            />
-
-            <button type="submit" disabled={!taskTitle.trim()}>
-              Adicionar tarefa
-            </button>
-          </form>
+          <TaskForm
+            taskTitle={taskTitle}
+            onTaskTitleChange={setTaskTitle}
+            onSubmit={handleSubmit}
+          />
 
           <div
             className="task-filters"
