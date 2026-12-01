@@ -4,7 +4,7 @@ import SummaryCard from "./components/SummaryCard/SummaryCard";
 import TaskForm from "./components/TaskForm/TaskForm";
 import type { Task, TaskFilter } from "./types/task";
 import TaskFilters from "./components/TaskFilters/TaskFilters";
-import TaskItem from "./components/TaskItem/TaskItem";
+import TaskList from "./components/TaskList/TaskList";
 
 function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -164,34 +164,18 @@ function App() {
             onFilterChange={setFilter}
           />
 
-          <ul className="task-list">
-            {tasks.length === 0 ? (
-              <li className="empty-state">
-                <div className="empty-state__icon">✓</div>
-                <h3>Nenhuma tarefa por enquanto</h3>
-                <p>Comece adicionando sua primeira tarefa!</p>
-              </li>
-            ) : filteredTasks.length === 0 ? (
-              <li className="empty-state">
-                Nenhuma tarefa encontrada neste filtro.
-              </li>
-            ) : (
-              filteredTasks.map((task) => (
-                <TaskItem
-                  key={task.id}
-                  task={task}
-                  isEditing={editingTaskId === task.id}
-                  editingTitle={editingTaskTitle}
-                  onToggle={() => handleToggleTask(task.id)}
-                  onDelete={() => handleDeleteTask(task.id)}
-                  onStartEdit={() => handleStartEdit(task)}
-                  onSaveEdit={handleSaveEdit}
-                  onCancelEdit={handleCancelEdit}
-                  onEditingTitleChange={setEditingTaskTitle}
-                />
-              ))
-            )}
-          </ul>
+          <TaskList
+            tasks={filteredTasks}
+            hasTasks={tasks.length > 0}
+            editingTaskId={editingTaskId}
+            editingTitle={editingTaskTitle}
+            onToggleTask={handleToggleTask}
+            onDeletetask={handleDeleteTask}
+            onStartEdit={handleStartEdit}
+            onSaveEdit={handleSaveEdit}
+            onCancelEdit={handleCancelEdit}
+            onEditingTitleChange={setEditingTaskTitle}
+          />
         </section>
       </main>
     </div>
