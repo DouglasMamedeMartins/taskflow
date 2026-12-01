@@ -2,14 +2,8 @@ import { useState, type FormEvent } from "react";
 import "./App.css";
 import SummaryCard from "./components/SummaryCard/SummaryCard";
 import TaskForm from "./components/TaskForm/TaskForm";
-
-interface Task {
-  id: string;
-  title: string;
-  completed: boolean;
-}
-
-type TaskFilter = "all" | "pending" | "completed";
+import type { Task, TaskFilter } from "./types/task";
+import TaskFilters from "./components/TaskFilters/TaskFilters";
 
 function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -161,47 +155,13 @@ function App() {
             onSubmit={handleSubmit}
           />
 
-          <div
-            className="task-filters"
-            role="group"
-            aria-label="Filtrar tarefas"
-          >
-            <button
-              type="button"
-              className={
-                filter === "all"
-                  ? "task-filter task-filter--active"
-                  : "task-filter"
-              }
-              onClick={() => setFilter("all")}
-            >
-              Todas ({totalTasks})
-            </button>
-
-            <button
-              type="button"
-              className={
-                filter === "pending"
-                  ? "task-filter task-filter--active"
-                  : "task-filter"
-              }
-              onClick={() => setFilter("pending")}
-            >
-              Pendentes ({pendingTasks})
-            </button>
-
-            <button
-              type="button"
-              className={
-                filter === "completed"
-                  ? "task-filter task-filter--active"
-                  : "task-filter"
-              }
-              onClick={() => setFilter("completed")}
-            >
-              Concluídas ({completedTasks})
-            </button>
-          </div>
+          <TaskFilters
+            filter={filter}
+            totalTasks={totalTasks}
+            pendingTasks={pendingTasks}
+            completedTasks={completedTasks}
+            onFilterChange={setFilter}
+          />
 
           <ul className="task-list">
             {tasks.length === 0 ? (

@@ -10,7 +10,6 @@ function SummaryCard({ title, value, description, variant }: SummaryCardProps) {
     <article className={`summary-card summary-card--${variant}`}>
       <span className="summary-card__title">{title}</span>
       <strong className="summary-card__value">{value}</strong>
-
       <span className="summary-card__description">{description}</span>
     </article>
   );
