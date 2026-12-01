@@ -4,6 +4,7 @@ import SummaryCard from "./components/SummaryCard/SummaryCard";
 import TaskForm from "./components/TaskForm/TaskForm";
 import type { Task, TaskFilter } from "./types/task";
 import TaskFilters from "./components/TaskFilters/TaskFilters";
+import TaskItem from "./components/TaskItem/TaskItem";
 
 function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -176,80 +177,18 @@ function App() {
               </li>
             ) : (
               filteredTasks.map((task) => (
-                <li
+                <TaskItem
                   key={task.id}
-                  className={`task-item ${task.completed ? "task-item--completed" : ""}`}
-                >
-                  {editingTaskId === task.id ? (
-                    <form className="task-edit-form" onSubmit={handleSaveEdit}>
-                      <input
-                        type="text"
-                        value={editingTaskTitle}
-                        onChange={(event) =>
-                          setEditingTaskTitle(event.target.value)
-                        }
-                        maxLength={80}
-                        aria-label="Novo título da tarefa"
-                        autoFocus
-                      />
-
-                      <button
-                        type="submit"
-                        className="task-save"
-                        disabled={!editingTaskTitle.trim()}
-                      >
-                        Salvar
-                      </button>
-
-                      <button
-                        type="button"
-                        className="task-cancel"
-                        onClick={handleCancelEdit}
-                      >
-                        Cancelar
-                      </button>
-                    </form>
-                  ) : (
-                    <>
-                      <div className="task-item__content">
-                        <button
-                          type="button"
-                          className="task-check"
-                          onClick={() => handleToggleTask(task.id)}
-                          aria-label="Alterar conclusão da tarefa"
-                        >
-                          {task.completed ? "✓" : ""}
-                        </button>
-
-                        <span className="task-item__title">{task.title}</span>
-                      </div>
-
-                      <div className="task-item__actions">
-                        <span
-                          className={`task-status ${task.completed ? "task-status--completed" : ""}`}
-                        >
-                          {task.completed ? "Concluída" : "Pendente"}
-                        </span>
-
-                        <button
-                          type="button"
-                          className="task-edit"
-                          onClick={() => handleStartEdit(task)}
-                        >
-                          Editar
-                        </button>
-
-                        <button
-                          type="button"
-                          className="task-delete"
-                          onClick={() => handleDeleteTask(task.id)}
-                        >
-                          Excluir
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </li>
+                  task={task}
+                  isEditing={editingTaskId === task.id}
+                  editingTitle={editingTaskTitle}
+                  onToggle={() => handleToggleTask(task.id)}
+                  onDelete={() => handleDeleteTask(task.id)}
+                  onStartEdit={() => handleStartEdit(task)}
+                  onSaveEdit={handleSaveEdit}
+                  onCancelEdit={handleCancelEdit}
+                  onEditingTitleChange={setEditingTaskTitle}
+                />
               ))
             )}
           </ul>
