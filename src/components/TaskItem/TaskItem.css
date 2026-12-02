@@ -33,7 +33,11 @@
 }
 
 .task-check:hover {
-  border-radius: #57569d;
+  border-radius: #57589d;
+}
+
+.task-item__title {
+  overflow-wrap: anywhere;
 }
 
 .task-item--completed .task-check {

@@ -27,10 +27,7 @@ function TaskItem({
   onEditingTitleChange,
 }: TaskItemProps) {
   return (
-    <li
-      key={task.id}
-      className={`task-item ${task.completed ? "task-item--completed" : ""}`}
-    >
+    <li className={`task-item ${task.completed ? "task-item--completed" : ""}`}>
       {isEditing ? (
         <form className="task-edit-form" onSubmit={onSaveEdit}>
           <input

@@ -23,7 +23,7 @@ function TaskList({
   editingTaskId,
   editingTitle,
   onToggleTask,
-  onDeleteTask: onDeletetask,
+  onDeleteTask,
   onStartEdit,
   onSaveEdit,
   onCancelEdit,
@@ -47,7 +47,7 @@ function TaskList({
             isEditing={editingTaskId === task.id}
             editingTitle={editingTitle}
             onToggle={() => onToggleTask(task.id)}
-            onDelete={() => onDeletetask(task.id)}
+            onDelete={() => onDeleteTask(task.id)}
             onStartEdit={() => onStartEdit(task)}
             onSaveEdit={onSaveEdit}
             onCancelEdit={onCancelEdit}
