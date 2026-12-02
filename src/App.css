@@ -147,46 +147,8 @@
   font-size: 12px;
 }
 
-.task-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  list-style: none;
-  margin-top: 22px;
-}
-
 .task-item__title {
   overflow-wrap: anywhere;
-}
-
-.empty-state {
-  margin-top: 25px;
-  padding: 48px 15px;
-  border: 1px dashed #dfe0e9;
-  border-radius: 12px;
-  text-align: center;
-}
-
-.empty-state__icon {
-  width: 48px;
-  height: 48px;
-  margin: 0 auto 15px;
-  border-radius: 50%;
-  background-color: #eeefff;
-  color: #5758d9;
-
-  display: grid;
-  place-items: center;
-  font-size: 23px;
-}
-
-.empty-state h3 {
-  font-size: 16px;
-}
-
-.empty-state p {
-  color: #858699;
-  font-size: 13px;
 }
 
 @media (max-width: 650px) {

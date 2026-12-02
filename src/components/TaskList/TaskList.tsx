@@ -1,6 +1,7 @@
 import type { FormEventHandler } from "react";
 import type { Task } from "../../types/task";
 import TaskItem from "../TaskItem/TaskItem";
+import "./TaskList.css";
 
 interface TaskListProps {
   tasks: Task[];
@@ -9,7 +10,7 @@ interface TaskListProps {
   editingTitle: string;
 
   onToggleTask: (taskId: string) => void;
-  onDeletetask: (taskId: string) => void;
+  onDeleteTask: (taskId: string) => void;
   onStartEdit: (task: Task) => void;
   onSaveEdit: FormEventHandler<HTMLFormElement>;
   onCancelEdit: () => void;
@@ -22,7 +23,7 @@ function TaskList({
   editingTaskId,
   editingTitle,
   onToggleTask,
-  onDeletetask,
+  onDeleteTask: onDeletetask,
   onStartEdit,
   onSaveEdit,
   onCancelEdit,

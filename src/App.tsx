@@ -170,7 +170,7 @@ function App() {
             editingTaskId={editingTaskId}
             editingTitle={editingTaskTitle}
             onToggleTask={handleToggleTask}
-            onDeletetask={handleDeleteTask}
+            onDeleteTask={handleDeleteTask}
             onStartEdit={handleStartEdit}
             onSaveEdit={handleSaveEdit}
             onCancelEdit={handleCancelEdit}
