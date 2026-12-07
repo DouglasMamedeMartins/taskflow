@@ -1,7 +1,9 @@
 import express from "express";
 import { randomUUID } from "node:crypto";
+import { VerifyTitle } from "./errors/ValidatedTitle.js";
 
 const app = express();
+const verify = new VerifyTitle();
 
 const PORT = 3333;
 
@@ -29,21 +31,21 @@ app.get("/api/tasks", (request, response) => {
 app.post("/api/tasks", (request, response) => {
   const title = request.body?.title;
 
-  if (typeof title !== "string") {
+  if (verify.verifyTypeof(title)) {
     return response.status(400).json({
-      message: "o título deve ser um texto.",
+      message: "Título deve ser um texto.",
     });
   }
 
   const normalizedTitle = title.trim();
 
-  if (!normalizedTitle) {
+  if (verify.verifyEmptyTitle(normalizedTitle)) {
     return response.status(400).json({
       message: "Título não pode ser vazio.",
     });
   }
 
-  if (normalizedTitle.length > 80) {
+  if (verify.verifyTitleLength(normalizedTitle)) {
     return response.status(400).json({
       message: "Título deve ter no máximo 80 caracteres.",
     });
@@ -51,13 +53,25 @@ app.post("/api/tasks", (request, response) => {
 
   const newTask: Task = {
     id: randomUUID(),
-    title,
+    title: normalizedTitle,
     completed: false,
   };
 
   tasks.push(newTask);
 
   return response.status(201).json(newTask);
+});
+
+app.patch("/api/tasks/:id", (request, response) => {
+  const { id } = request.params;
+
+  const taskIndex = tasks.findIndex((task) => task.id === id);
+
+  if (taskIndex === -1) {
+    return response.status(404).json({
+      message: "Tarefa não encontrada",
+    });
+  }
 });
 
 app.listen(PORT, () => {
