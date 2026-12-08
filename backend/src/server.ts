@@ -72,6 +72,61 @@ app.patch("/api/tasks/:id", (request, response) => {
       message: "Tarefa não encontrada",
     });
   }
+
+  const currentTask = tasks[taskIndex];
+
+  const body = request.body;
+
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return response.status(400).json({
+      message: "Corpo da requisição inválido",
+    });
+  }
+
+  const { title, completed } = body as {
+    title?: unknown;
+    completed?: unknown;
+  };
+
+  if (title === undefined && completed === undefined) {
+    return response.status(400).json({
+      message: "Envie pelo menos um campo para atualizar.",
+    });
+  }
+
+  if (title !== undefined && typeof title !== "string") {
+    return response.status(400).json({
+      message: "Título inválido",
+    });
+  }
+
+  if (typeof title === "string" && verify.verifyEmptyTitle(title)) {
+    return response.status(400).json({
+      message: "Título não pode estar vazio",
+    });
+  }
+
+  if (typeof title === "string" && verify.verifyTitleLength(title)) {
+    return response.status(400).json({
+      message: "Título deve ter no máximo 80 caractares",
+    });
+  }
+
+  if (completed !== undefined && typeof completed !== "boolean") {
+    return response.status(400).json({
+      message: "Campo completed precisa ser boolean",
+    });
+  }
+
+  const updatedTask = {
+    ...currentTask,
+    title: title !== undefined ? title.trim() : currentTask.title,
+    completed: completed !== undefined ? completed : currentTask.completed,
+  };
+
+  tasks[taskIndex] = updatedTask;
+
+  return response.status(200).json(updatedTask);
 });
 
 app.listen(PORT, () => {
