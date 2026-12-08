@@ -77,3 +77,218 @@ describe("POST /api/tasks", () => {
     expect(output.message).toBe("Título não pode ser vazio.");
   });
 });
+
+describe("PATCH /tasks/:id", () => {
+  test("Deve retornar 404 caso tarefa não seja encontrada", async () => {
+    const idTitle = 99999;
+
+    const response = await axios.patch(`${baseUrl}/api/tasks/${idTitle}`);
+    const output = response.data;
+
+    expect(response.status).toBe(404);
+    expect(output.message).toBe("Tarefa não encontrada");
+  });
+
+  test.each([null, [], undefined])(
+    "Deve retornar 400 caso body seja %s",
+    async (invalidBody: any) => {
+      const body = invalidBody;
+
+      const task = {
+        title: "Estudar React",
+      };
+
+      const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
+      const outputPost = responsePost.data;
+      expect(responsePost.status).toBe(201);
+
+      const responsePatch = await axios.patch(
+        `${baseUrl}/api/tasks/${outputPost.id}`,
+        body,
+      );
+
+      const outputPatch = responsePatch.data;
+      expect(responsePatch.status).toBe(400);
+      expect(outputPatch.message).toBe("Corpo da requisição inválido");
+    },
+  );
+
+  test("Deve retornar 400 caso title e completed seja undefined", async () => {
+    const task = {
+      title: "Estudar Node",
+    };
+
+    const newTask = {
+      title: undefined,
+      completed: undefined,
+    };
+
+    const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
+    const outputPost = responsePost.data;
+    expect(responsePost.status).toBe(201);
+
+    const responsePatch = await axios.patch(
+      `${baseUrl}/api/tasks/${outputPost.id}`,
+      newTask,
+    );
+    const outputPatch = responsePatch.data;
+    expect(responsePatch.status).toBe(400);
+    expect(outputPatch.message).toBe(
+      "Envie pelo menos um campo para atualizar.",
+    );
+  });
+
+  test("Deve retornar 400 caso título esteja vazio", async () => {
+    const task = {
+      title: "React",
+    };
+
+    const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
+    const outputPost = responsePost.data;
+
+    expect(responsePost.status).toBe(201);
+
+    const newTask = {
+      title: "",
+    };
+
+    const responsePatch = await axios.patch(
+      `${baseUrl}/api/tasks/${outputPost.id}`,
+      newTask,
+    );
+
+    const outputPatch = responsePatch.data;
+
+    expect(responsePatch.status).toBe(400);
+    expect(outputPatch.message).toBe("Título não pode estar vazio");
+  });
+
+  test.each([123, [], {}, true, false])(
+    "Deve retornar 400 caso título seja %s",
+    async (invalidTitle: any) => {
+      const task = {
+        title: "Estudar React",
+      };
+
+      const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
+      const outputPost = responsePost.data;
+
+      const newTask = {
+        title: invalidTitle,
+      };
+
+      const responsePatch = await axios.patch(
+        `${baseUrl}/api/tasks/${outputPost.id}`,
+        newTask,
+      );
+      const outputPatch = responsePatch.data;
+
+      expect(responsePatch.status).toBe(400);
+      expect(outputPatch.message).toBe("Título inválido");
+    },
+  );
+
+  test("Deve retornar 400 caso título tenha mais de 80 caracteres", async () => {
+    const task = {
+      title: "Estudar React",
+    };
+
+    const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
+    const outputPost = responsePost.data;
+
+    expect(responsePost.status).toBe(201);
+
+    const newTask = {
+      title: "A".repeat(81),
+    };
+
+    const responsePatch = await axios.patch(
+      `${baseUrl}/api/tasks/${outputPost.id}`,
+      newTask,
+    );
+
+    const outputPatch = responsePatch.data;
+
+    expect(responsePatch.status).toBe(400);
+    expect(outputPatch.message).toBe("Título deve ter no máximo 80 caracteres");
+  });
+
+  test.each(["", "123", 123, [], {}])(
+    "Deve retornar 400 caso completed não seja %s",
+    async (invalidCompleted: any) => {
+      const task = {
+        title: "Estudar node",
+      };
+
+      const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
+      const outputPost = responsePost.data;
+
+      expect(responsePost.status).toBe(201);
+
+      const newTask = {
+        completed: invalidCompleted,
+      };
+
+      const responsePatch = await axios.patch(
+        `${baseUrl}/api/tasks/${outputPost.id}`,
+        newTask,
+      );
+      const outputPatch = responsePatch.data;
+
+      expect(responsePatch.status).toBe(400);
+      expect(outputPatch.message).toBe(
+        "Campo completed precisa ser true ou false",
+      );
+    },
+  );
+
+  test("Deve retornar 200 caso seja informado o titulo", async () => {
+    const task = {
+      title: "Estudar React",
+    };
+
+    const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
+    const outputPost = responsePost.data;
+
+    expect(responsePost.status).toBe(201);
+
+    const newTask = {
+      title: "Estudar Node JS",
+    };
+
+    const responsePatch = await axios.patch(
+      `${baseUrl}/api/tasks/${outputPost.id}`,
+      newTask,
+    );
+
+    const outputPatch = responsePatch.data;
+
+    expect(responsePatch.status).toBe(200);
+    expect(outputPatch.title).toBe(newTask.title);
+    expect(outputPatch.completed).toBe(false);
+  });
+
+  test("Deve retornar 200 caso atualize o completed", async () => {
+    const task = {
+      title: "Estudar Flutter",
+    };
+
+    const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
+    const outputPost = responsePost.data;
+
+    expect(responsePost.status).toBe(201);
+
+    const newTask = {
+      completed: true,
+    };
+
+    const responsePatch = await axios.patch(
+      `${baseUrl}/api/tasks/${outputPost.id}`,
+      newTask,
+    );
+    const outputPatch = responsePatch.data;
+    expect(responsePatch.status).toBe(200);
+    expect(outputPatch.title).toBe(task.title);
+    expect(outputPatch.completed).toBe(newTask.completed);
+  });
+});

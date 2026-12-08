@@ -108,13 +108,13 @@ app.patch("/api/tasks/:id", (request, response) => {
 
   if (typeof title === "string" && verify.verifyTitleLength(title)) {
     return response.status(400).json({
-      message: "Título deve ter no máximo 80 caractares",
+      message: "Título deve ter no máximo 80 caracteres",
     });
   }
 
   if (completed !== undefined && typeof completed !== "boolean") {
     return response.status(400).json({
-      message: "Campo completed precisa ser boolean",
+      message: "Campo completed precisa ser true ou false",
     });
   }
 
