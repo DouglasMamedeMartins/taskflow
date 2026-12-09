@@ -19,6 +19,44 @@ describe("GET /api/tasks", () => {
   });
 });
 
+describe("GET /api/tasks/:id", () => {
+  test("Deve retornar 404 caso não encontre uma tarefa", async () => {
+    const task = {
+      title: "Estudar Node JS",
+    };
+
+    const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
+
+    expect(responsePost.status).toBe(201);
+    const responseGetById = await axios.get(`${baseUrl}/api/tasks/9999`);
+
+    const outputGetById = responseGetById.data;
+
+    expect(responseGetById.status).toBe(404);
+    expect(outputGetById.message).toBe("Tarefa não encontrada.");
+  });
+
+  test("Deve retornar 200 caso encontre uma tarefa", async () => {
+    const task = {
+      title: "Estudar React com Node",
+    };
+
+    const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
+
+    const outputPost = responsePost.data;
+
+    expect(responsePost.status).toBe(201);
+
+    const responseGetById = await axios.get(
+      `${baseUrl}/api/tasks/${outputPost.id}`,
+    );
+    const outputGetById = responseGetById.data;
+
+    expect(responseGetById.status).toBe(200);
+    expect(outputGetById.body).toBe(outputPost.body);
+  });
+});
+
 describe("POST /api/tasks", () => {
   test("Deve cadastrar uma nova tarefa", async () => {
     const title = "Estudar React";
