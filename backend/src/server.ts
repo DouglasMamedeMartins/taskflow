@@ -28,6 +28,20 @@ app.get("/api/tasks", (request, response) => {
   return response.status(200).json(tasks);
 });
 
+app.get("/api/tasks/:id", (request, response) => {
+  const { id } = request.params;
+
+  const task = tasks.find((task) => task.id === id);
+
+  if (!task) {
+    return response.status(404).json({
+      message: "Tarefa não encontrada.",
+    });
+  }
+
+  return response.status(200).json(task);
+});
+
 app.post("/api/tasks", (request, response) => {
   const title = request.body?.title;
 
