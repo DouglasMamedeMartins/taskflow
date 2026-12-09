@@ -12,7 +12,7 @@ const baseUrl = "http://localhost:3333";
 
 describe("GET /api/tasks", () => {
   test("Deve retornar todas as tarefas", async () => {
-    const response = await axios.get<TaskResponse>(`${baseUrl}/api/tasks`);
+    const response = await axios.get<TaskResponse[]>(`${baseUrl}/api/tasks`);
     const output = response.data;
     expect(response.status).toBe(200);
     expect(output).toBeTruthy();
@@ -55,7 +55,7 @@ describe("POST /api/tasks", () => {
 
   test.each([123, true])(
     "Deve retornar 400 caso uma tarefa seja %s",
-    async (invalidTitle: any) => {
+    async (invalidTitle) => {
       const title = invalidTitle;
       const response = await axios.post(`${baseUrl}/api/tasks`, {
         title,
@@ -165,7 +165,7 @@ describe("PATCH /tasks/:id", () => {
 
   test.each([123, [], {}, true, false])(
     "Deve retornar 400 caso título seja %s",
-    async (invalidTitle: any) => {
+    async (invalidTitle) => {
       const task = {
         title: "Estudar React",
       };
@@ -290,5 +290,43 @@ describe("PATCH /tasks/:id", () => {
     expect(responsePatch.status).toBe(200);
     expect(outputPatch.title).toBe(task.title);
     expect(outputPatch.completed).toBe(newTask.completed);
+  });
+});
+
+describe("DELETE /api/tasks/:id", () => {
+  test("Deve retornar 200 caso encontre uma tarefa", async () => {
+    const task = {
+      title: "Estudar react",
+    };
+
+    const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
+
+    const outputPost = responsePost.data;
+    expect(responsePost.status).toBe(201);
+
+    const taskIdDeleted = outputPost.id;
+
+    const responseDelete = await axios.delete(
+      `${baseUrl}/api/tasks/${taskIdDeleted}`,
+    );
+
+    const outputDelete = responseDelete.data;
+
+    expect(responseDelete.status).toBe(200);
+    expect(outputDelete.message).toBe("Tarefa excluída com sucesso.");
+  });
+  test("Deve retornar 404 caso não encontre uma tarefa", async () => {
+    const task = {
+      title: "Estudar react",
+    };
+
+    const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
+    expect(responsePost.status).toBe(201);
+    const responseDelete = await axios.delete(`${baseUrl}/api/tasks/99999`);
+
+    const outputDelete = responseDelete.data;
+
+    expect(responseDelete.status).toBe(404);
+    expect(outputDelete.message).toBe("Tarefa não encontrada.");
   });
 });

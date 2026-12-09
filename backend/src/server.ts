@@ -129,6 +129,27 @@ app.patch("/api/tasks/:id", (request, response) => {
   return response.status(200).json(updatedTask);
 });
 
+app.delete("/api/tasks/:id", (request, response) => {
+  const { id } = request.params;
+
+  const taskIndex = tasks.findIndex((task) => task.id === id);
+
+  if (taskIndex === -1) {
+    return response.status(404).json({
+      message: "Tarefa não encontrada.",
+    });
+  }
+
+  const deletedTask = tasks[taskIndex];
+
+  tasks.splice(taskIndex, 1);
+
+  return response.status(200).json({
+    message: "Tarefa excluída com sucesso.",
+    task: deletedTask,
+  });
+});
+
 app.listen(PORT, () => {
-  console.log(`TaskFlow API running  at http://localhost/${PORT}`);
+  console.log(`TaskFlow API running  at http://localhost:${PORT}`);
 });
