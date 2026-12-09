@@ -352,6 +352,14 @@ describe("DELETE /api/tasks/:id", () => {
 
     expect(responseDelete.status).toBe(200);
     expect(outputDelete.message).toBe("Tarefa excluída com sucesso.");
+
+    const responseGetById = await axios.get(
+      `${baseUrl}/api/tasks/${outputPost.id}`,
+    );
+    const outputGetById = responseGetById.data;
+
+    expect(responseGetById.status).toBe(404);
+    expect(outputGetById.message).toBe("Tarefa não encontrada.");
   });
   test("Deve retornar 404 caso não encontre uma tarefa", async () => {
     const task = {
