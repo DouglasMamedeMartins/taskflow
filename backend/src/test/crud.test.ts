@@ -1,18 +1,13 @@
 import axios from "axios";
+import { Task } from "../domain/entities/Task.js";
 
 axios.defaults.validateStatus = () => true;
-
-interface TaskResponse {
-  id: string;
-  title: string;
-  completed: boolean;
-}
 
 const baseUrl = "http://localhost:3333";
 
 describe("GET /api/tasks", () => {
   test("Deve retornar todas as tarefas", async () => {
-    const response = await axios.get<TaskResponse[]>(`${baseUrl}/api/tasks`);
+    const response = await axios.get<Task[]>(`${baseUrl}/api/tasks`);
     const output = response.data;
     expect(response.status).toBe(200);
     expect(output).toBeTruthy();
@@ -53,14 +48,16 @@ describe("GET /api/tasks/:id", () => {
     const outputGetById = responseGetById.data;
 
     expect(responseGetById.status).toBe(200);
-    expect(outputGetById.body).toBe(outputPost.body);
+    expect(outputGetById.id).toBe(outputPost.id);
+    expect(outputGetById.title).toBe(outputPost.title);
+    expect(outputGetById.completed).toBe(outputPost.completed);
   });
 });
 
 describe("POST /api/tasks", () => {
   test("Deve cadastrar uma nova tarefa", async () => {
     const title = "Estudar React";
-    const response = await axios.post<TaskResponse>(`${baseUrl}/api/tasks`, {
+    const response = await axios.post<Task>(`${baseUrl}/api/tasks`, {
       title,
     });
     const output = response.data;
@@ -69,7 +66,7 @@ describe("POST /api/tasks", () => {
     expect(output.title).toBe(title);
     expect(output.completed).toBe(false);
 
-    const responseGet = await axios.get<TaskResponse[]>(`${baseUrl}/api/tasks`);
+    const responseGet = await axios.get<Task[]>(`${baseUrl}/api/tasks`);
 
     const outputGet = responseGet.data;
 
@@ -362,12 +359,6 @@ describe("DELETE /api/tasks/:id", () => {
     expect(outputGetById.message).toBe("Tarefa não encontrada.");
   });
   test("Deve retornar 404 caso não encontre uma tarefa", async () => {
-    const task = {
-      title: "Estudar react",
-    };
-
-    const responsePost = await axios.post(`${baseUrl}/api/tasks`, task);
-    expect(responsePost.status).toBe(201);
     const responseDelete = await axios.delete(`${baseUrl}/api/tasks/99999`);
 
     const outputDelete = responseDelete.data;

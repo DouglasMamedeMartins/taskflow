@@ -1,17 +1,12 @@
 import express from "express";
 import { randomUUID } from "node:crypto";
 import { VerifyTitle } from "./errors/ValidatedTitle.js";
+import { Task } from "./domain/entities/Task.js";
 
 const app = express();
 const verify = new VerifyTitle();
 
 const PORT = 3333;
-
-interface Task {
-  id: string;
-  title: string;
-  completed: boolean;
-}
 
 app.use(express.json());
 
