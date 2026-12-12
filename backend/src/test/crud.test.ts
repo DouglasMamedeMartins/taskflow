@@ -7,10 +7,26 @@ const baseUrl = "http://localhost:3333";
 
 describe("GET /api/tasks", () => {
   test("Deve retornar todas as tarefas", async () => {
+    const inputCreate = {
+      title: "Teste title",
+    };
+    const responseCreate = await axios.post(
+      `${baseUrl}/api/tasks`,
+      inputCreate,
+    );
+    const outputCreate = responseCreate.data;
+    const taskId = outputCreate.id;
     const response = await axios.get<Task[]>(`${baseUrl}/api/tasks`);
     const output = response.data;
     expect(response.status).toBe(200);
-    expect(output).toBeTruthy();
+    expect(output).toBeInstanceOf(Array);
+    expect(output.length).toBeGreaterThanOrEqual(1);
+    const taskData = output.find((task) => task.id === taskId);
+    expect(taskData).toBeTruthy();
+    expect(taskData?.id).toBe(taskId);
+    expect(taskData?.title).toBe(inputCreate.title);
+    expect(taskData?.completed).toBeFalsy();
+    await axios.delete(`${baseUrl}/api/tasks/${taskId}`);
   });
 });
 
@@ -29,6 +45,7 @@ describe("GET /api/tasks/:id", () => {
 
     expect(responseGetById.status).toBe(404);
     expect(outputGetById.message).toBe("Tarefa não encontrada.");
+    await axios.delete(`${baseUrl}/api/tasks/${outputGetById.id}`);
   });
 
   test("Deve retornar 200 caso encontre uma tarefa", async () => {
