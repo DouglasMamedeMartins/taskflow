@@ -68,6 +68,7 @@ describe("GET /api/tasks/:id", () => {
     expect(outputGetById.id).toBe(outputPost.id);
     expect(outputGetById.title).toBe(outputPost.title);
     expect(outputGetById.completed).toBe(outputPost.completed);
+    await axios.delete(`${baseUrl}/api/tasks/${outputGetById.id}`);
   });
 });
 
@@ -92,6 +93,7 @@ describe("POST /api/tasks", () => {
     expect(savedTask?.id).toBe(output.id);
     expect(savedTask?.title).toBe(output.title);
     expect(savedTask?.completed).toBe(false);
+    await axios.delete(`${baseUrl}/api/tasks/${output.id}`);
   });
 
   test("Deve retornar 400 caso tarefa tenha mais que 80 caracteres", async () => {
@@ -318,6 +320,7 @@ describe("PATCH /tasks/:id", () => {
     expect(responsePatch.status).toBe(200);
     expect(outputPatch.title).toBe(newTask.title);
     expect(outputPatch.completed).toBe(false);
+    await axios.delete(`${baseUrl}/api/tasks/${outputPost.id}`);
   });
 
   test("Deve retornar 200 caso atualize o completed", async () => {
@@ -342,6 +345,7 @@ describe("PATCH /tasks/:id", () => {
     expect(responsePatch.status).toBe(200);
     expect(outputPatch.title).toBe(task.title);
     expect(outputPatch.completed).toBe(newTask.completed);
+    await axios.delete(`${baseUrl}/api/tasks/${outputPost.id}`);
   });
 });
 
