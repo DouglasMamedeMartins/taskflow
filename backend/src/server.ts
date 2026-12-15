@@ -1,6 +1,6 @@
 import express from "express";
 import { randomUUID } from "node:crypto";
-import { VerifyTitle } from "./errors/ValidatedTitle.js";
+import { VerifyTitle } from "./domain/errors/ValidatedTitle.js";
 import { Task } from "./domain/entities/Task.js";
 
 const app = express();
