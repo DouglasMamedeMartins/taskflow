@@ -1,7 +1,10 @@
 import express from "express";
-import { randomUUID } from "node:crypto";
 import { VerifyTitle } from "./domain/errors/ValidatedTitle.js";
 import { Task } from "./domain/entities/Task.js";
+import { InMemoryTaskRepository } from "./infra/database/InMemoryTaskRepository.js";
+import { CreateTask } from "./usecases/CreateTask.js";
+import { DomainError } from "./domain/errors/DomainError.js";
+import { TaskTitle } from "./domain/value-objects/TaskTitle.js";
 
 const app = express();
 const verify = new VerifyTitle();
@@ -10,7 +13,8 @@ const PORT = 3333;
 
 app.use(express.json());
 
-const tasks: Task[] = [];
+const taskRepository = new InMemoryTaskRepository();
+const createTask = new CreateTask(taskRepository);
 
 app.get("/api/health", (request, response) => {
   response.status(200).json({
@@ -19,14 +23,15 @@ app.get("/api/health", (request, response) => {
   });
 });
 
-app.get("/api/tasks", (request, response) => {
+app.get("/api/tasks", async (request, response) => {
+  const tasks = await taskRepository.findAll();
   return response.status(200).json(tasks);
 });
 
-app.get("/api/tasks/:id", (request, response) => {
+app.get("/api/tasks/:id", async (request, response) => {
   const { id } = request.params;
 
-  const task = tasks.find((task) => task.id === id);
+  const task = await taskRepository.findById(id);
 
   if (!task) {
     return response.status(404).json({
@@ -37,7 +42,7 @@ app.get("/api/tasks/:id", (request, response) => {
   return response.status(200).json(task);
 });
 
-app.post("/api/tasks", (request, response) => {
+app.post("/api/tasks", async (request, response) => {
   const title = request.body?.title;
 
   if (verify.verifyTypeof(title)) {
@@ -46,43 +51,33 @@ app.post("/api/tasks", (request, response) => {
     });
   }
 
-  const normalizedTitle = title.trim();
+  try {
+    const newTask = await createTask.execute({ title });
+    return response.status(201).json(newTask).end();
+  } catch (error) {
+    if (error instanceof DomainError) {
+      return response.status(400).json({
+        message: error.message,
+      });
+    }
 
-  if (verify.verifyEmptyTitle(normalizedTitle)) {
-    return response.status(400).json({
-      message: "Título não pode ser vazio.",
+    console.error("Erro inesperado ao criar tarefa:", error);
+    return response.status(500).json({
+      message: "Erro interno do servidor",
     });
   }
-
-  if (verify.verifyTitleLength(normalizedTitle)) {
-    return response.status(400).json({
-      message: "Título deve ter no máximo 80 caracteres.",
-    });
-  }
-
-  const newTask: Task = {
-    id: randomUUID(),
-    title: normalizedTitle,
-    completed: false,
-  };
-
-  tasks.push(newTask);
-
-  return response.status(201).json(newTask);
 });
 
-app.patch("/api/tasks/:id", (request, response) => {
+app.patch("/api/tasks/:id", async (request, response) => {
   const { id } = request.params;
 
-  const taskIndex = tasks.findIndex((task) => task.id === id);
+  const currentTask = await taskRepository.findById(id);
 
-  if (taskIndex === -1) {
+  if (!currentTask) {
     return response.status(404).json({
       message: "Tarefa não encontrada",
     });
   }
-
-  const currentTask = tasks[taskIndex];
 
   const body = request.body;
 
@@ -109,53 +104,66 @@ app.patch("/api/tasks/:id", (request, response) => {
     });
   }
 
-  if (typeof title === "string" && verify.verifyEmptyTitle(title)) {
-    return response.status(400).json({
-      message: "Título não pode estar vazio",
-    });
-  }
-
-  if (typeof title === "string" && verify.verifyTitleLength(title)) {
-    return response.status(400).json({
-      message: "Título deve ter no máximo 80 caracteres",
-    });
-  }
-
   if (completed !== undefined && typeof completed !== "boolean") {
     return response.status(400).json({
       message: "Campo completed precisa ser true ou false",
     });
   }
 
-  const updatedTask = {
+  let normalizedTitle = currentTask.title;
+
+  if (typeof title === "string") {
+    try {
+      normalizedTitle = new TaskTitle(title).getValue();
+    } catch (error) {
+      if (error instanceof DomainError) {
+        return response.status(400).json({
+          message: error.message,
+        });
+      }
+      throw error;
+    }
+  }
+
+  const updatedTask: Task = {
     ...currentTask,
-    title: title !== undefined ? title.trim() : currentTask.title,
+    title: normalizedTitle,
     completed: completed !== undefined ? completed : currentTask.completed,
   };
 
-  tasks[taskIndex] = updatedTask;
+  const savedTask = await taskRepository.save(updatedTask);
 
-  return response.status(200).json(updatedTask);
+  if (!savedTask) {
+    return response.status(404).json({
+      message: "Tarefa não encontrada",
+    });
+  }
+
+  return response.status(200).json(savedTask);
 });
 
-app.delete("/api/tasks/:id", (request, response) => {
+app.delete("/api/tasks/:id", async (request, response) => {
   const { id } = request.params;
 
-  const taskIndex = tasks.findIndex((task) => task.id === id);
+  const task = await taskRepository.findById(id);
 
-  if (taskIndex === -1) {
+  if (!task) {
     return response.status(404).json({
       message: "Tarefa não encontrada.",
     });
   }
 
-  const deletedTask = tasks[taskIndex];
+  const deleted = await taskRepository.delete(id);
 
-  tasks.splice(taskIndex, 1);
+  if (!deleted) {
+    return response.status(404).json({
+      message: "Tarefa não encontrada.",
+    });
+  }
 
   return response.status(200).json({
     message: "Tarefa excluída com sucesso.",
-    task: deletedTask,
+    task,
   });
 });
 

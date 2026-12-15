@@ -7,11 +7,11 @@ export class TaskTitle {
     const normalizedTitle = title.trim();
 
     if (!normalizedTitle) {
-      throw new DomainError("Título não pode estar vazio.");
+      throw new DomainError("Título não pode estar vazio");
     }
 
     if (normalizedTitle.length > 80) {
-      throw new DomainError("Título deve ter no máximo 80 caracteres.");
+      throw new DomainError("Título deve ter no máximo 80 caracteres");
     }
 
     this.value = normalizedTitle;

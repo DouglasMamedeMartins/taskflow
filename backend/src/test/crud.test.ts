@@ -104,7 +104,7 @@ describe("POST /api/tasks", () => {
     const output = response.data;
 
     expect(response.status).toBe(400);
-    expect(output.message).toBe("Título deve ter no máximo 80 caracteres.");
+    expect(output.message).toBe("Título deve ter no máximo 80 caracteres");
   });
 
   test.each([123, true])(
@@ -128,7 +128,7 @@ describe("POST /api/tasks", () => {
     });
     const output = response.data;
     expect(response.status).toBe(400);
-    expect(output.message).toBe("Título não pode ser vazio.");
+    expect(output.message).toBe("Título não pode estar vazio");
   });
 });
 
