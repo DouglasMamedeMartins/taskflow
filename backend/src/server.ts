@@ -27,19 +27,7 @@ app.get("/api/health", (request, response) => {
 
 app.get("/api/tasks", taskController.getAll);
 
-app.get("/api/tasks/:id", async (request, response) => {
-  const { id } = request.params;
-
-  const task = await taskRepository.findById(id);
-
-  if (!task) {
-    return response.status(404).json({
-      message: "Tarefa não encontrada.",
-    });
-  }
-
-  return response.status(200).json(task);
-});
+app.get("/api/tasks/:id", taskController.getById);
 
 app.post("/api/tasks", async (request, response) => {
   const title = request.body?.title;

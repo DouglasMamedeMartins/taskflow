@@ -63,7 +63,6 @@ describe("GET /api/tasks/:id", () => {
       `${baseUrl}/api/tasks/${outputPost.id}`,
     );
     const outputGetById = responseGetById.data;
-
     expect(responseGetById.status).toBe(200);
     expect(outputGetById.id).toBe(outputPost.id);
     expect(outputGetById.title).toBe(outputPost.title);
