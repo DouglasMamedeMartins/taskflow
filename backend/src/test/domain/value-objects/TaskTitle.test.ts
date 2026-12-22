@@ -12,7 +12,7 @@ test("Deve retirar os espaços em branco", async () => {
   expect(title.getValue()).toBe("Estudar SQL");
 });
 
-test.each(["", "   ", "".repeat(81)])(
+test.each(["", "   ", "a".repeat(81)])(
   "não deve permitir título vazio",
   (invalidTitle) => {
     expect(() => new TaskTitle(invalidTitle)).toThrow(DomainError);

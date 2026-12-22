@@ -5,6 +5,7 @@ import { InMemoryTaskRepository } from "./infra/database/InMemoryTaskRepository.
 import { CreateTask } from "./usecases/CreateTask.js";
 import { DomainError } from "./domain/errors/DomainError.js";
 import { TaskTitle } from "./domain/value-objects/TaskTitle.js";
+import { TaskController } from "./infra/http/controllers/TaskController.js";
 
 const app = express();
 const verify = new VerifyTitle();
@@ -15,6 +16,7 @@ app.use(express.json());
 
 const taskRepository = new InMemoryTaskRepository();
 const createTask = new CreateTask(taskRepository);
+const taskController = new TaskController(taskRepository);
 
 app.get("/api/health", (request, response) => {
   response.status(200).json({
@@ -23,10 +25,7 @@ app.get("/api/health", (request, response) => {
   });
 });
 
-app.get("/api/tasks", async (request, response) => {
-  const tasks = await taskRepository.findAll();
-  return response.status(200).json(tasks);
-});
+app.get("/api/tasks", taskController.getAll);
 
 app.get("/api/tasks/:id", async (request, response) => {
   const { id } = request.params;
@@ -131,7 +130,7 @@ app.patch("/api/tasks/:id", async (request, response) => {
     completed: completed !== undefined ? completed : currentTask.completed,
   };
 
-  const savedTask = await taskRepository.save(updatedTask);
+  const savedTask = await taskRepository.update(updatedTask);
 
   if (!savedTask) {
     return response.status(404).json({
